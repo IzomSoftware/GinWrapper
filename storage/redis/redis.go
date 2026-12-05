@@ -90,3 +90,7 @@ func Script(script string) *redis.Script {
 func (S *Storage) Ping(ctx context.Context) error {
 	return S.client.Ping(ctx).Err()
 }
+
+func (S *Storage) TTL(key string) (time.Duration, error) {
+    return S.client.TTL(context.Background(), key).Result()
+}
