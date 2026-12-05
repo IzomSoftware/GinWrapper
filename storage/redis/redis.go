@@ -92,5 +92,5 @@ func (S *Storage) Ping(ctx context.Context) error {
 }
 
 func (S *Storage) TTL(key string) (time.Duration, error) {
-    return S.client.TTL(context.Background(), key).Result()
+	return S.client.TTL(context.Background(), key).Result()
 }
