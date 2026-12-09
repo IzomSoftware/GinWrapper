@@ -1,7 +1,7 @@
 package cidr
 
 import (
-	"strings"
+	"net"
 
 	"github.com/IzomSoftware/GinWrapper/configuration"
 	"github.com/gin-gonic/gin"
@@ -9,16 +9,22 @@ import (
 
 func GetIP(c *gin.Context, config configuration.ReverseProxyMode) string {
 	var ip string
+
 	if config.Enabled {
+		ip = c.ClientIP()
+
 		if config.ReadHeaderExplicitly {
-			if ip = c.GetHeader(config.ExplicitReadHeader); ip == "" {
-				ip = c.ClientIP()
+			extracted := c.GetHeader(config.ExplicitReadHeader)
+			if extracted != "" {
+				ip = extracted
 			}
-		} else {
-			ip = c.ClientIP()
 		}
 	} else {
-		ip, _, _ = strings.Cut(c.Request.RemoteAddr, ":")
+		ip = c.Request.RemoteAddr
+	}
+
+	if host, _, err := net.SplitHostPort(ip); err == nil {
+		ip = host
 	}
 	return ip
 }
