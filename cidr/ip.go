@@ -1,6 +1,8 @@
 package cidr
 
 import (
+	"strings"
+
 	"github.com/IzomSoftware/GinWrapper/configuration"
 	"github.com/gin-gonic/gin"
 )
@@ -16,7 +18,7 @@ func GetIP(c *gin.Context, config configuration.ReverseProxyMode) string {
 			ip = c.ClientIP()
 		}
 	} else {
-		ip = c.Request.RemoteAddr
+		ip, _, _ = strings.Cut(c.Request.RemoteAddr, ":")
 	}
 	return ip
 }
