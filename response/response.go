@@ -76,7 +76,7 @@ func ProtectedInvalidResponse(engine *gin.Engine, redisStore *redis.Storage, thr
 
 		if probeCount >= threshold {
 			AbortForbidden(c, config)
-			BanIP(redisStore, ip, banDuration)
+			Ban(c, redisStore, banDuration, config)
 			return
 		}
 
