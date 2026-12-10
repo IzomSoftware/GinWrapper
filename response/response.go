@@ -88,7 +88,7 @@ func ProtectedInvalidResponse(engine *gin.Engine, redisStore *redis.Storage, thr
 			for _, registeredPath := range registeredPaths {
 				if strings.HasPrefix(strings.ToLower(registeredPath), strings.ToLower(basePath)) {
 					AbortForbidden(c, config)
-					BanIP(redisStore, ip, banDuration)
+					Ban(c, redisStore, banDuration, config)
 					return
 				}
 			}
