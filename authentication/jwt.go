@@ -195,3 +195,12 @@ func (J *JWTManager) GetRefreshCookie(c *gin.Context) string {
 func (J *JWTManager) RefreshTokenExpiry() time.Duration {
 	return J.refreshTokenExpiry
 }
+
+func (J *JWTManager) GetUUID(c *gin.Context) string {
+	if token := J.GetAuthCookie(c); token != "" {
+		if claims, err := J.ValidateJWT(token, "access"); err != nil {
+			return claims.Uuid
+		}
+	}
+	return ""
+}
