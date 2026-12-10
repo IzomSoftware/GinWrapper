@@ -28,7 +28,6 @@ const (
 	DialectMySQL
 )
 
-var ErrInvalidSQLIdentifier = fmt.Errorf("invalid SQL identifier")
 var ErrUnsupportedSQLDialect = fmt.Errorf("unsupported SQL dialect")
 
 

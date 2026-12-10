@@ -198,7 +198,7 @@ func (J *JWTManager) RefreshTokenExpiry() time.Duration {
 
 func (J *JWTManager) GetUUID(c *gin.Context) string {
 	if token := J.GetAuthCookie(c); token != "" {
-		if claims, err := J.ValidateJWT(token, "access"); err != nil {
+		if claims, err := J.ValidateJWT(token, "access"); err == nil {
 			return claims.Uuid
 		}
 	}
