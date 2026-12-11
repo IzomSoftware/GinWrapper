@@ -22,6 +22,16 @@ type OTPManager struct {
 	HashCost    int
 }
 
+func NewOTPManager(redis *redis.Storage, ttl time.Duration, maxAttempts int, hsahCost int) OTPManager {
+	return OTPManager{
+		redis: redis,
+		TTL: ttl,
+		MaxAttempts: maxAttempts,
+		HashCost: hsahCost,
+	}
+
+}
+
 func (O *OTPManager) GenerateOTP() (string, error) {
 	buff := make([]byte, 4)
 	for {

@@ -5,7 +5,13 @@ import (
 )
 
 type HashManager struct {
-	HashCost    int
+	HashCost int
+}
+
+func NewHashManager(hashCost int) HashManager {
+	return HashManager{
+		HashCost: hashCost,
+	}
 }
 
 func (H *HashManager) GenerateHash(input string) (string, error) {
@@ -23,5 +29,3 @@ func (H *HashManager) GenerateHash(input string) (string, error) {
 func (H *HashManager) ValidateHash(hash string, password string) error {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
 }
-
-
