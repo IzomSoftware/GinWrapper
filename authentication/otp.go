@@ -22,8 +22,8 @@ type OTPManager struct {
 	HashCost    int
 }
 
-func NewOTPManager(redis *redis.Storage, ttl time.Duration, maxAttempts int, hashCost int) OTPManager {
-	return OTPManager{
+func NewOTPManager(redis *redis.Storage, ttl time.Duration, maxAttempts int, hashCost int) *OTPManager {
+	return &OTPManager{
 		redis:       redis,
 		TTL:         ttl,
 		MaxAttempts: maxAttempts,
@@ -72,6 +72,9 @@ func (O *OTPManager) Issue(target string) (string, string, time.Duration, error)
 
 func (O *OTPManager) Exhausted(target string) bool {
 	attemptsStr, err := O.redis.Get(fmt.Sprintf("otp:attempts:%s", target))
+	if err != nil {
+		return false
+	}
 	attempts, err := strconv.Atoi(attemptsStr)
 	return err == nil && attempts >= O.MaxAttempts
 }

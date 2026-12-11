@@ -17,6 +17,7 @@ var ErrRevoked = fmt.Errorf("Token has been revoked")
 
 type RevokedChecker interface {
 	Revoked(jti string) bool
+	Revoke(jti string, ttl time.Duration) error
 }
 
 type JWTPair struct {
@@ -143,7 +144,12 @@ func (J *JWTManager) RefreshToken(refreshStr string) (*JWTPair, error) {
 		return nil, err
 	}
 
-	return J.GenerateJWTPair(claims.Uuid, claims.Username)
+	pair, err := J.GenerateJWTPair(claims.Uuid, claims.Username)
+	if err != nil {
+		return nil, err
+	}
+
+	return pair, J.checker.Revoke(claims.JTI, J.refreshTokenExpiry)
 }
 
 func (J *JWTManager) SetCookie(c *gin.Context, name string, value string, maxAge int) {
@@ -217,12 +223,16 @@ func (J *JWTManager) SessionMaxAge() int {
 }
 
 func (J *JWTManager) SetMarkerCookie(c *gin.Context, name string, maxAge int) {
-	c.SetCookie(name, "1", maxAge, "/", J.domain, false, false)
+	c.SetCookie(name, "1", maxAge, "/", J.domain, J.secureCookies, J.httpOnly)
 }
 
 func (J *JWTManager) ClearAllAuthCookies(c *gin.Context, extra ...string) {
 	J.ClearAuthCookies(c)
 	for _, name := range extra {
-		c.SetCookie(name, "", -1, "/", "", false, false)
+		c.SetCookie(name, "", -1, "/", J.domain, J.secureCookies, J.httpOnly)
 	}
+}
+
+func (J *JWTManager) Revoke(jti string) error {
+	return J.checker.Revoke(jti, J.refreshTokenExpiry)
 }

@@ -62,22 +62,23 @@ func (S *Server) RegisterRoutes(routes map[string]map[string]gin.HandlerFunc) {
 	}
 }
 
-func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, identifier string, secret string, query string, config configuration.ReverseProxyMode) {
-	S.Engine.POST("/api/auth/login", func(c *gin.Context) {
+func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, identifier string, secret string, query string,  basePath string, config configuration.ReverseProxyMode) {
+	S.Engine.POST(fmt.Sprintf("%s/login", basePath), func(c *gin.Context) {
 		if c.PostForm(identifier) == "" || c.PostForm(secret) == "" {
 			response.Abort(c, http.StatusBadRequest, config)
 			return
 		}
 		key, val := c.PostForm(identifier), c.PostForm(secret)
 		var hash string
+		var userID string
 		err := S.storage.SQL.QueryRow(
 			query, key,
-		).Scan(&hash)
+		).Scan(&userID, &hash)
 		if err != nil || hashManager.ValidateHash(hash, val) != nil {
 			response.AbortUnauthorized(c, config)
 			return
 		}
-		pair, err := S.jwtManager.GenerateJWTPair(random.GenerateUUID(), key)
+		pair, err := S.jwtManager.GenerateJWTPair(userID, key)
 		if err != nil {
 			response.AbortInternalError(c, config)
 			return
@@ -85,7 +86,7 @@ func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, iden
 		S.jwtManager.SetAuthCookies(c, pair, S.configuration.Protections.JWTProtection.JWTExpiration)
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})
-	S.Engine.POST("/api/auth/refresh", func(c *gin.Context) {
+	S.Engine.POST(fmt.Sprintf("%s/refresh", basePath), func(c *gin.Context) {
 		refreshToken := S.jwtManager.GetRefreshCookie(c)
 		if refreshToken == "" {
 			refreshToken = c.PostForm("refresh_token")
@@ -98,10 +99,10 @@ func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, iden
 		S.jwtManager.SetAuthCookies(c, pair, S.configuration.Protections.JWTProtection.JWTExpiration)
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})
-	S.Engine.POST("/api/auth/logout", func(c *gin.Context) {
+	S.Engine.POST(fmt.Sprintf("%s/logout", basePath), func(c *gin.Context) {
 		if claims, exists := c.Get("claims"); exists {
-			if jc, ok := claims.(*authentication.JWTClaims); ok && jc.JTI != "" && S.storage != nil && S.storage.Redis != nil {
-				_ = S.storage.Redis.Set(fmt.Sprintf("revoked:%s", jc.JTI), "1", S.jwtManager.RefreshTokenExpiry())
+			if jc, ok := claims.(*authentication.JWTClaims); ok {
+				S.jwtManager.Revoke(jc.JTI)
 			}
 		}
 		S.jwtManager.ClearAuthCookies(c)
@@ -199,8 +200,8 @@ func (S *Server) Static(urlPrefix, fsRoot string, invalidHandler gin.HandlerFunc
 	})
 }
 
-func (s *Server) StaticFile(urlPath, filePath string, invalidHandler gin.HandlerFunc) {
-	s.Engine.GET(urlPath, func(c *gin.Context) {
+func (S *Server) StaticFile(urlPath string, filePath string, invalidHandler gin.HandlerFunc) {
+	S.Engine.GET(urlPath, func(c *gin.Context) {
 		if _, err := os.Stat(filePath); err != nil {
 			invalidHandler(c)
 			return
