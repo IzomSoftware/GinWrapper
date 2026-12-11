@@ -1,16 +1,20 @@
 package authentication
 
 import (
-	"crypto/rand"
-	"encoding/hex"
-
 	"github.com/google/uuid"
 
 	"golang.org/x/crypto/bcrypt"
 )
 
-func GenerateHash(password string) (string, error) {
-	hash, err := bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
+type HashManager struct {
+	HashCost    int
+}
+
+func (H *HashManager) GenerateHash(input string) (string, error) {
+	if H.HashCost == 0 {
+		H.HashCost = bcrypt.MinCost
+	}
+	hash, err := bcrypt.GenerateFromPassword([]byte(input), H.HashCost)
 	if err != nil {
 		return "", err
 	}
@@ -18,18 +22,10 @@ func GenerateHash(password string) (string, error) {
 	return string(hash), nil
 }
 
-func ValidateHash(hash string, password string) error {
+func (H *HashManager) ValidateHash(hash string, password string) error {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
 }
 
 func GenerateUUID() string {
 	return uuid.New().String()
-}
-
-func GenerateRandomPassword() (string, error) {
-	bytes := make([]byte, 32)
-	if _, err := rand.Read(bytes); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(bytes), nil
 }
