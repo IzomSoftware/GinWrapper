@@ -47,6 +47,3 @@ func (M *MYSQLStorage) GetDBPool(config *configuration.SQLConfiguration) (*sql.D
 
 	return dbPool, nil
 }
-func (M *MYSQLStorage) Dialect() Dialect {
-	return DialectMySQL
-}
