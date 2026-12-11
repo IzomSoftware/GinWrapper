@@ -5,7 +5,7 @@ import (
 	"os"
 
 	"github.com/BurntSushi/toml"
-	"github.com/IzomSoftware/GinWrapper/authentication"
+	"github.com/IzomSoftware/GinWrapper/random"
 )
 
 type TlsConfiguration struct {
@@ -253,7 +253,7 @@ func LoadConfiguration(fileName string) (*Config, error) {
 		}
 		defer file.Close()
 		encoder := toml.NewEncoder(file)
-		secret, err := authentication.GenerateRandomSecret(32)
+		secret, err := random.GenerateRandomSecret(32)
 		if err != nil {
 			return nil, err
 		}

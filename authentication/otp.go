@@ -6,11 +6,13 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/IzomSoftware/GinWrapper/storage/redis"
 	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 )
 
 type OTPManager struct {
+	redis 		*redis.Storage
 	TTL         time.Duration
 	MaxAttempts int
 	HashCost    int
@@ -43,6 +45,10 @@ func (O *OTPManager) Issue(c *gin.Context, target string) (string, string, time.
 	}
 	if O.TTL <= 0 {
 		O.TTL = 2*time.Minute
+	}
+	key := fmt.Sprintf("otp:%s", target)
+	if err = O.redis.Set(key, string(hashed), O.TTL); err != nil {
+		return "", "", 0, err
 	}
 	return code, string(hashed), O.TTL, nil
 }

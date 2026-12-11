@@ -1,12 +1,11 @@
 package authentication
 
 import (
-	"crypto/rand"
-	"encoding/hex"
 	"fmt"
 	"net/http"
 	"time"
 
+	"github.com/IzomSoftware/GinWrapper/random"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 )
@@ -48,13 +47,7 @@ type JWTManager struct {
 	checker            RevokedChecker
 }
 
-func GenerateRandomSecret(byteLen int) (string, error) {
-	b := make([]byte, byteLen)
-	if _, err := rand.Read(b); err != nil {
-		return "", err
-	}
-	return hex.EncodeToString(b), nil
-}
+
 
 func NewJWTManager(httpOnly bool, sameSite http.SameSite, secureCookies bool, secret string, domain string, issuer string, cookieName string, refreshCookieName string, accessExpiry time.Duration, refreshExpiry time.Duration) *JWTManager {
 	return &JWTManager{
@@ -79,7 +72,7 @@ func (J *JWTManager) GenerateJWTPair(uuid string, username string) (*JWTPair, er
 		Uuid:      uuid,
 		Username:  username,
 		TokenType: "access",
-		JTI:       GenerateUUID(),
+		JTI:       random.GenerateUUID(),
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(currentTime),
 			ExpiresAt: jwt.NewNumericDate(accessExpiry),
@@ -97,7 +90,7 @@ func (J *JWTManager) GenerateJWTPair(uuid string, username string) (*JWTPair, er
 		Uuid:      uuid,
 		Username:  username,
 		TokenType: "refresh",
-		JTI:       GenerateUUID(),
+		JTI:       random.GenerateUUID(),
 		RegisteredClaims: jwt.RegisteredClaims{
 			IssuedAt:  jwt.NewNumericDate(currentTime),
 			ExpiresAt: jwt.NewNumericDate(currentTime.Add(J.refreshTokenExpiry)),

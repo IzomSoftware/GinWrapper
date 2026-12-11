@@ -12,6 +12,7 @@ import (
 	"github.com/IzomSoftware/GinWrapper/configuration"
 	"github.com/IzomSoftware/GinWrapper/file"
 	"github.com/IzomSoftware/GinWrapper/logger"
+	"github.com/IzomSoftware/GinWrapper/random"
 	"github.com/IzomSoftware/GinWrapper/response"
 	"github.com/IzomSoftware/GinWrapper/storage"
 	"github.com/gin-gonic/gin"
@@ -76,7 +77,7 @@ func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, iden
 			response.AbortUnauthorized(c, config)
 			return
 		}
-		pair, err := S.jwtManager.GenerateJWTPair(authentication.GenerateUUID(), key)
+		pair, err := S.jwtManager.GenerateJWTPair(random.GenerateUUID(), key)
 		if err != nil {
 			response.AbortInternalError(c, config)
 			return
@@ -143,7 +144,7 @@ func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix st
 			response.AbortInternalError(c, config)
 			return
 		}
-		fileName := authentication.GenerateUUID() + extension
+		fileName := random.GenerateUUID() + extension
 		if err := c.SaveUploadedFile(uploadedFile, fmt.Sprintf("%s/%s", uploadDir, fileName)); err != nil {
 			response.AbortInternalError(c, config)
 			return

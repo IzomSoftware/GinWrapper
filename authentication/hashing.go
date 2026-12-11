@@ -1,8 +1,6 @@
 package authentication
 
 import (
-	"github.com/google/uuid"
-
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -26,6 +24,4 @@ func (H *HashManager) ValidateHash(hash string, password string) error {
 	return bcrypt.CompareHashAndPassword([]byte(hash), []byte(password))
 }
 
-func GenerateUUID() string {
-	return uuid.New().String()
-}
+
