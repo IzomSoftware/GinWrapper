@@ -47,8 +47,6 @@ type JWTManager struct {
 	checker            RevokedChecker
 }
 
-
-
 func NewJWTManager(httpOnly bool, sameSite http.SameSite, secureCookies bool, secret string, domain string, issuer string, cookieName string, refreshCookieName string, accessExpiry time.Duration, refreshExpiry time.Duration) *JWTManager {
 	return &JWTManager{
 		httpOnly:           httpOnly,
@@ -199,33 +197,32 @@ func (J *JWTManager) GetUUID(c *gin.Context) string {
 }
 
 func (J *JWTManager) RefreshSession(c *gin.Context) (*JWTPair, *JWTClaims, bool) {
-    refreshToken := J.GetRefreshCookie(c)
-    if refreshToken == "" {
-        return nil, nil, false
-    }
-    claims, err := J.ValidateJWT(refreshToken, "refresh")
-    if err != nil {
-        return nil, nil, false
-    }
-    pair, err := J.GenerateJWTPair(claims.Uuid, claims.Username)
-    if err != nil {
-        return nil, nil, false
-    }
-    return pair, claims, true
+	refreshToken := J.GetRefreshCookie(c)
+	if refreshToken == "" {
+		return nil, nil, false
+	}
+	claims, err := J.ValidateJWT(refreshToken, "refresh")
+	if err != nil {
+		return nil, nil, false
+	}
+	pair, err := J.GenerateJWTPair(claims.Uuid, claims.Username)
+	if err != nil {
+		return nil, nil, false
+	}
+	return pair, claims, true
 }
 
-
 func (J *JWTManager) SessionMaxAge() int {
-    return int(J.refreshTokenExpiry.Seconds())
+	return int(J.refreshTokenExpiry.Seconds())
 }
 
 func (J *JWTManager) SetMarkerCookie(c *gin.Context, name string, maxAge int) {
-    c.SetCookie(name, "1", maxAge, "/", J.domain, false, false)
+	c.SetCookie(name, "1", maxAge, "/", J.domain, false, false)
 }
 
 func (J *JWTManager) ClearAllAuthCookies(c *gin.Context, extra ...string) {
-    J.ClearAuthCookies(c)
-    for _, name := range extra {
-        c.SetCookie(name, "", -1, "/", "", false, false)
-    }
+	J.ClearAuthCookies(c)
+	for _, name := range extra {
+		c.SetCookie(name, "", -1, "/", "", false, false)
+	}
 }

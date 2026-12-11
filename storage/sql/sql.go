@@ -78,4 +78,3 @@ func (S *Storage) Transaction(ctx context.Context, fn func(*sql.Tx) error) error
 	}
 	return tx.Commit()
 }
-

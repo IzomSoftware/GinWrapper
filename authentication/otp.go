@@ -14,8 +14,9 @@ import (
 var ErrOtpNotFound = fmt.Errorf("Otp not found")
 var ErrOtpRateLimited = fmt.Errorf("Rate limited")
 var ErrOtpBadCode = fmt.Errorf("Bad otp code")
+
 type OTPManager struct {
-	redis 		*redis.Storage
+	redis       *redis.Storage
 	TTL         time.Duration
 	MaxAttempts int
 	HashCost    int
@@ -23,10 +24,10 @@ type OTPManager struct {
 
 func NewOTPManager(redis *redis.Storage, ttl time.Duration, maxAttempts int, hsahCost int) OTPManager {
 	return OTPManager{
-		redis: redis,
-		TTL: ttl,
+		redis:       redis,
+		TTL:         ttl,
 		MaxAttempts: maxAttempts,
-		HashCost: hsahCost,
+		HashCost:    hsahCost,
 	}
 
 }
@@ -57,12 +58,13 @@ func (O *OTPManager) Issue(target string) (string, string, time.Duration, error)
 		return "", "", 0, err
 	}
 	if O.TTL <= 0 {
-		O.TTL = 2*time.Minute
+		O.TTL = 2 * time.Minute
 	}
 	key := fmt.Sprintf("otp:%s", target)
 	if err = O.redis.Set(key, string(hashed), O.TTL); err != nil {
 		return "", "", 0, err
 	}
+	O.redis.Del(fmt.Sprintf("otp:attempts:%s", target))
 	return code, string(hashed), O.TTL, nil
 }
 
