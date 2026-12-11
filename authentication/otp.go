@@ -8,7 +8,6 @@ import (
 	"time"
 
 	"github.com/IzomSoftware/GinWrapper/storage/redis"
-	"github.com/gin-gonic/gin"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -45,7 +44,7 @@ func (O *OTPManager) GenerateOTP() (string, error) {
 	}
 }
 
-func (O *OTPManager) Issue(c *gin.Context, target string) (string, string, time.Duration, error) {
+func (O *OTPManager) Issue(target string) (string, string, time.Duration, error) {
 	code, err := O.GenerateOTP()
 	if err != nil {
 		return "", "", 0, err
@@ -67,13 +66,13 @@ func (O *OTPManager) Issue(c *gin.Context, target string) (string, string, time.
 	return code, string(hashed), O.TTL, nil
 }
 
-func (O *OTPManager) Exhausted(c *gin.Context, target string) bool {
+func (O *OTPManager) Exhausted(target string) bool {
 	attemptsStr, err := O.redis.Get(fmt.Sprintf("otp:attempts:%s", target))
 	attempts, err := strconv.Atoi(attemptsStr)
 	return err == nil && attempts >= O.MaxAttempts
 }
 
-func (O *OTPManager) Verify(c *gin.Context, target, code string) error {
+func (O *OTPManager) Verify(target, code string) error {
 	otpKey := fmt.Sprintf("otp:%s", target)
 	otpAttemptsKey := fmt.Sprintf("otp:attempts:%s", target)
 

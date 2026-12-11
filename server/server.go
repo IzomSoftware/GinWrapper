@@ -101,7 +101,7 @@ func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, iden
 	S.Engine.POST("/api/auth/logout", func(c *gin.Context) {
 		if claims, exists := c.Get("claims"); exists {
 			if jc, ok := claims.(*authentication.JWTClaims); ok && jc.JTI != "" && S.storage != nil && S.storage.Redis != nil {
-				_ = S.storage.Redis.Set("revoked:"+jc.JTI, "1", S.jwtManager.RefreshTokenExpiry())
+				_ = S.storage.Redis.Set(fmt.Sprintf("revoked:%s", jc.JTI), "1", S.jwtManager.RefreshTokenExpiry())
 			}
 		}
 		S.jwtManager.ClearAuthCookies(c)
@@ -144,12 +144,12 @@ func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix st
 			response.AbortInternalError(c, config)
 			return
 		}
-		fileName := random.GenerateUUID() + extension
+		fileName := fmt.Sprintf("%s%s", random.GenerateUUID(), extension)
 		if err := c.SaveUploadedFile(uploadedFile, fmt.Sprintf("%s/%s", uploadDir, fileName)); err != nil {
 			response.AbortInternalError(c, config)
 			return
 		}
-		c.JSON(http.StatusOK, gin.H{"ok": true, "url": urlPrefix + "/" + fileName})
+		c.JSON(http.StatusOK, gin.H{"ok": true, "url": fmt.Sprintf("%s/%s", urlPrefix, fileName)})
 	}
 	S.Engine.POST(path, append(middlewares, handler)...)
 }
@@ -176,13 +176,13 @@ func (S *Server) SetInvalid(handler gin.HandlerFunc) {
 	S.Engine.NoMethod(*S.invalidHandler)
 }
 
-func (s *Server) Static(urlPrefix, fsRoot string, invalidHandler gin.HandlerFunc) {
-	urlPrefix = path.Clean("/" + urlPrefix)
+func (S *Server) Static(urlPrefix, fsRoot string, invalidHandler gin.HandlerFunc) {
+	urlPrefix = path.Clean(fmt.Sprintf("/%s", urlPrefix))
 	fsRoot = filepath.Clean(fsRoot)
 	fileServer := http.StripPrefix(urlPrefix, http.FileServer(http.Dir(fsRoot)))
 	root := fmt.Sprintf("%s%s", fsRoot, string(os.PathSeparator))
 
-	s.Engine.GET(urlPrefix+"/*filepath", func(c *gin.Context) {
+	S.Engine.GET(fmt.Sprintf("%s/*filepath", urlPrefix), func(c *gin.Context) {
 		filePath := filepath.Join(fsRoot, filepath.FromSlash(c.Param("filepath")))
 
 		if !strings.HasPrefix(fmt.Sprintf("%s%s", filePath, string(os.PathSeparator)), root) {

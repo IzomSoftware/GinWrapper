@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -125,8 +126,12 @@ type RedisRevokedChecker struct {
 	Redis *redis.Storage
 }
 
+func (R *RedisRevokedChecker) Revoke(jti string, ttl time.Duration) error {
+	return R.Redis.Set(fmt.Sprintf("revoked:%s", jti), "1", ttl)
+}
+
 func (R *RedisRevokedChecker) Revoked(jti string) bool {
-	exists, err := R.Redis.Exists("revoked:" + jti)
+	exists, err := R.Redis.Exists(fmt.Sprintf("revoked:%s", jti))
 	if err != nil {
 		return false
 	}
