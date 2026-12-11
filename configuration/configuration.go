@@ -269,7 +269,7 @@ func LoadConfiguration(fileName string) (*Config, error) {
 	}
 
 	databaseConfiguration := configuration.DatabaseConfiguration
-	if (databaseConfiguration.SQLiteConfiguration.Enabled && databaseConfiguration.MySQLConfiguration.Enabled) || (databaseConfiguration.DedicatedRedisConfiguration.Enabled && databaseConfiguration.EmbeddedRedisConfiguration.Enabled) {
+	if (databaseConfiguration.SQLiteConfiguration.Enabled && databaseConfiguration.MySQLConfiguration.Enabled) || (databaseConfiguration.SQLiteConfiguration.Enabled && databaseConfiguration.PostgreSQLConfiguration.Enabled) || (databaseConfiguration.MySQLConfiguration.Enabled && databaseConfiguration.PostgreSQLConfiguration.Enabled) || (databaseConfiguration.DedicatedRedisConfiguration.Enabled && databaseConfiguration.EmbeddedRedisConfiguration.Enabled) {
 		return nil, ErrMultipleStorageSources
 	}
 

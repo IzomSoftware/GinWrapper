@@ -62,7 +62,7 @@ func (S *Server) RegisterRoutes(routes map[string]map[string]gin.HandlerFunc) {
 	}
 }
 
-func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, identifier string, secret string, query string,  basePath string, config configuration.ReverseProxyMode) {
+func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, identifier string, secret string, query string, basePath string, config configuration.ReverseProxyMode) {
 	S.Engine.POST(fmt.Sprintf("%s/login", basePath), func(c *gin.Context) {
 		if c.PostForm(identifier) == "" || c.PostForm(secret) == "" {
 			response.Abort(c, http.StatusBadRequest, config)

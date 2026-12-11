@@ -57,20 +57,14 @@ func AuthenticationWithCookie(jwtManager *authentication.JWTManager, redis *redi
 			}
 		}
 		if token == "" {
-			jwtManager.ClearAuthCookies(c)
-			for _, name := range extraClearCookies {
-				c.SetCookie(name, "", -1, "/", "", false, false)
-			}
+			jwtManager.ClearAllAuthCookies(c, extraClearCookies...)
 			response.AbortUnauthorized(c, config)
 			response.Ban(c, redis, banDuration, config)
 			return
 		}
 		claims, err := jwtManager.ValidateJWT(token, "access")
 		if err != nil {
-			jwtManager.ClearAuthCookies(c)
-			for _, name := range extraClearCookies {
-				c.SetCookie(name, "", -1, "/", "", false, false)
-			}
+			jwtManager.ClearAllAuthCookies(c, extraClearCookies...)
 			response.AbortUnauthorized(c, config)
 			response.Ban(c, redis, banDuration, config)
 			return

@@ -34,8 +34,6 @@ func (M *MYSQLStorage) GetDBPool(config *configuration.SQLConfiguration) (*sql.D
 		}(),
 	)
 
-	var err error
-
 	dbPool, err := sql.Open("mysql", dataSourceName)
 	if err != nil {
 		return nil, err

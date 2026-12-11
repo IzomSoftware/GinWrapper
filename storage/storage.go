@@ -50,6 +50,12 @@ func initSQL(config *configuration.Config, creationSchema string) (*sql.Storage,
 			&sql.SQLiteStorage{},
 			creationSchema,
 		)
+	} else if databaseConfiguration.PostgreSQLConfiguration.Enabled {
+		storage, err = sql.New(
+			&configuration.SQLConfiguration{PostgreSQLConfiguration: databaseConfiguration.PostgreSQLConfiguration},
+			&sql.PostgreSQLStorage{},
+			creationSchema,
+		)
 	} else {
 		return nil, nil
 	}

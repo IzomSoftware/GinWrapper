@@ -95,7 +95,11 @@ func (O *OTPManager) Verify(target, code string) error {
 	}
 
 	if bcrypt.CompareHashAndPassword([]byte(hashed), []byte(code)) != nil {
-		O.redis.Set(otpAttemptsKey, strconv.Itoa(attempts+1), O.TTL)
+		ttl := O.TTL
+		if ttl <= 0 {
+			ttl = 2 * time.Minute
+		}
+		O.redis.Set(otpAttemptsKey, strconv.Itoa(attempts+1), ttl)
 		return ErrOtpBadCode
 	}
 

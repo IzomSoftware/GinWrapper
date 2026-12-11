@@ -149,6 +149,9 @@ func (J *JWTManager) RefreshToken(refreshStr string) (*JWTPair, error) {
 		return nil, err
 	}
 
+	if J.checker == nil {
+		return pair, nil
+	}
 	return pair, J.checker.Revoke(claims.JTI, J.refreshTokenExpiry)
 }
 
@@ -215,6 +218,10 @@ func (J *JWTManager) RefreshSession(c *gin.Context) (*JWTPair, *JWTClaims, bool)
 	if err != nil {
 		return nil, nil, false
 	}
+
+	if J.checker != nil {
+		J.checker.Revoke(claims.JTI, J.refreshTokenExpiry)
+	}
 	return pair, claims, true
 }
 
@@ -234,5 +241,8 @@ func (J *JWTManager) ClearAllAuthCookies(c *gin.Context, extra ...string) {
 }
 
 func (J *JWTManager) Revoke(jti string) error {
+	if J.checker == nil {
+		return nil
+	}
 	return J.checker.Revoke(jti, J.refreshTokenExpiry)
 }
