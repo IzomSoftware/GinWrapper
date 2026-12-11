@@ -61,7 +61,7 @@ func (S *Server) RegisterRoutes(routes map[string]map[string]gin.HandlerFunc) {
 	}
 }
 
-func (S *Server) RegisterAuthRoutes(identifier string, secret string, query string, config configuration.ReverseProxyMode) {
+func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, identifier string, secret string, query string, config configuration.ReverseProxyMode) {
 	S.Engine.POST("/api/auth/login", func(c *gin.Context) {
 		if c.PostForm(identifier) == "" || c.PostForm(secret) == "" {
 			response.Abort(c, http.StatusBadRequest, config)
@@ -72,7 +72,7 @@ func (S *Server) RegisterAuthRoutes(identifier string, secret string, query stri
 		err := S.storage.SQL.QueryRow(
 			query, key,
 		).Scan(&hash)
-		if err != nil || authentication.ValidateHash(hash, val) != nil {
+		if err != nil || hashManager.ValidateHash(hash, val) != nil {
 			response.AbortUnauthorized(c, config)
 			return
 		}
