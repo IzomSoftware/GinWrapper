@@ -22,12 +22,12 @@ type OTPManager struct {
 	HashCost    int
 }
 
-func NewOTPManager(redis *redis.Storage, ttl time.Duration, maxAttempts int, hsahCost int) OTPManager {
+func NewOTPManager(redis *redis.Storage, ttl time.Duration, maxAttempts int, hashCost int) OTPManager {
 	return OTPManager{
 		redis:       redis,
 		TTL:         ttl,
 		MaxAttempts: maxAttempts,
-		HashCost:    hsahCost,
+		HashCost:    hashCost,
 	}
 
 }
@@ -50,22 +50,24 @@ func (O *OTPManager) Issue(target string) (string, string, time.Duration, error)
 	if err != nil {
 		return "", "", 0, err
 	}
-	if O.HashCost == 0 {
-		O.HashCost = bcrypt.MinCost
+	cost := O.HashCost
+	if cost == 0 {
+		cost = bcrypt.MinCost
 	}
-	hashed, err := bcrypt.GenerateFromPassword([]byte(code), O.HashCost)
+	hashed, err := bcrypt.GenerateFromPassword([]byte(code), cost)
 	if err != nil {
 		return "", "", 0, err
 	}
-	if O.TTL <= 0 {
-		O.TTL = 2 * time.Minute
+	ttl := O.TTL
+	if ttl <= 0 {
+		ttl = 2 * time.Minute
 	}
 	key := fmt.Sprintf("otp:%s", target)
-	if err = O.redis.Set(key, string(hashed), O.TTL); err != nil {
+	if err = O.redis.Set(key, string(hashed), ttl); err != nil {
 		return "", "", 0, err
 	}
 	O.redis.Del(fmt.Sprintf("otp:attempts:%s", target))
-	return code, string(hashed), O.TTL, nil
+	return code, string(hashed), ttl, nil
 }
 
 func (O *OTPManager) Exhausted(target string) bool {
