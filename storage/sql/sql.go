@@ -3,6 +3,7 @@ package sql
 import (
 	"context"
 	"database/sql"
+	"strings"
 
 	"github.com/IzomSoftware/GinWrapper/configuration"
 )
@@ -77,4 +78,9 @@ func (S *Storage) Transaction(ctx context.Context, fn func(*sql.Tx) error) error
 		return err
 	}
 	return tx.Commit()
+}
+
+func IsDuplicateError(err string) bool {
+	lower := strings.ToLower(err)
+	return strings.Contains(lower, "unique constraint") || strings.Contains(lower, "duplicate")
 }

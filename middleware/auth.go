@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"strings"
@@ -64,7 +65,9 @@ func AuthenticationWithCookie(jwtManager *authentication.JWTManager, redis *redi
 		}
 		claims, err := jwtManager.ValidateJWT(token, "access")
 		if err != nil {
-			jwtManager.ClearAllAuthCookies(c, extraClearCookies...)
+			if errors.Is(err, authentication.ErrRevoked) {
+				jwtManager.ClearAllAuthCookies(c, extraClearCookies...)
+			}
 			response.AbortUnauthorized(c, config)
 			response.Ban(c, redis, banDuration, config)
 			return

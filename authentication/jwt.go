@@ -229,8 +229,8 @@ func (J *JWTManager) SessionMaxAge() int {
 	return int(J.refreshTokenExpiry.Seconds())
 }
 
-func (J *JWTManager) SetMarkerCookie(c *gin.Context, name string, maxAge int) {
-	c.SetCookie(name, "1", maxAge, "/", J.domain, J.secureCookies, J.httpOnly)
+func (J *JWTManager) SetMarkerCookie(c *gin.Context, name string, maxAge int, httpOnly bool) {
+	c.SetCookie(name, "1", maxAge, "/", J.domain, J.secureCookies, httpOnly)
 }
 
 func (J *JWTManager) ClearAllAuthCookies(c *gin.Context, extra ...string) {

@@ -15,7 +15,8 @@ import (
 var budgetScript = redis.Script(`
 local n = redis.call("INCR", KEYS[1])
 if n == 1 then redis.call("EXPIRE", KEYS[1], ARGV[1]) end
-return n
+local ttl = redis.call("TTL", KEYS[1])
+return {n, ttl}
 `)
 
 func BudgetLimit(r *redis.Storage, prefix string, identity func(*gin.Context) (string, bool), limit int64, windowIn time.Duration, config configuration.ReverseProxyMode) gin.HandlerFunc {
@@ -49,4 +50,13 @@ func BudgetLimit(r *redis.Storage, prefix string, identity func(*gin.Context) (s
 
 		c.Next()
 	}
+}
+
+func BudgetExceeded(r *redis.Storage, key string, limit int64, window time.Duration) (bool, error) {
+	res, err := r.RunScript(budgetScript, []string{key}, max(1, int64(window.Seconds()))).Int64Slice()
+	if err != nil {
+		return false, err
+	}
+
+	return len(res) > 0 && res[0] > limit, nil
 }
