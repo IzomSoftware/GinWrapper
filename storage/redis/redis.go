@@ -80,7 +80,7 @@ func (S *Storage) Expire(key string, time time.Duration) error {
 }
 
 func (S *Storage) RunScript(script *redis.Script, keys []string, args ...any) *redis.Cmd {
-	return script.Run(context.Background(), S.client, keys, args)
+	return script.Run(context.Background(), S.client, keys, args...)
 }
 
 func Script(script string) *redis.Script {

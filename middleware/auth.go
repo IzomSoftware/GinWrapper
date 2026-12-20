@@ -9,6 +9,7 @@ import (
 
 	"github.com/IzomSoftware/GinWrapper/authentication"
 	"github.com/IzomSoftware/GinWrapper/configuration"
+	"github.com/IzomSoftware/GinWrapper/constants"
 	"github.com/IzomSoftware/GinWrapper/response"
 	"github.com/IzomSoftware/GinWrapper/storage/redis"
 	"github.com/gin-gonic/gin"
@@ -65,7 +66,7 @@ func AuthenticationWithCookie(jwtManager *authentication.JWTManager, redis *redi
 		}
 		claims, err := jwtManager.ValidateJWT(token, "access")
 		if err != nil {
-			if errors.Is(err, authentication.ErrRevoked) {
+			if errors.Is(err, constants.ErrRevoked) {
 				jwtManager.ClearAllAuthCookies(c, extraClearCookies...)
 			}
 			response.AbortUnauthorized(c, config)

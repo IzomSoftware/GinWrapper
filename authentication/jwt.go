@@ -1,19 +1,14 @@
 package authentication
 
 import (
-	"fmt"
 	"net/http"
 	"time"
 
+	"github.com/IzomSoftware/GinWrapper/constants"
 	"github.com/IzomSoftware/GinWrapper/random"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 )
-
-var ErrInvalidToken = fmt.Errorf("Invalid token")
-var ErrInvalidSigning = fmt.Errorf("Invalid signing method")
-var ErrInvalidTokenType = fmt.Errorf("Invalid token type")
-var ErrRevoked = fmt.Errorf("Token has been revoked")
 
 type RevokedChecker interface {
 	Revoked(jti string) bool
@@ -111,7 +106,7 @@ func (J *JWTManager) GenerateJWTPair(uuid string, username string) (*JWTPair, er
 
 func (J *JWTManager) ValidateJWTSigningMethod(token *jwt.Token) (any, error) {
 	if _, ok := token.Method.(*jwt.SigningMethodHMAC); !ok {
-		return nil, ErrInvalidSigning
+		return nil, constants.ErrInvalidSigning
 	}
 	return []byte(J.secret), nil
 }
@@ -124,15 +119,15 @@ func (J *JWTManager) ValidateJWT(jwtStr string, tokenType string) (*JWTClaims, e
 
 	claims, ok := token.Claims.(*JWTClaims)
 	if !ok || !token.Valid {
-		return nil, ErrInvalidToken
+		return nil, constants.ErrInvalidToken
 	}
 
 	if claims.TokenType != tokenType {
-		return nil, ErrInvalidTokenType
+		return nil, constants.ErrInvalidTokenType
 	}
 
 	if J.checker != nil && claims.JTI != "" && J.checker.Revoked(claims.JTI) {
-		return nil, ErrRevoked
+		return nil, constants.ErrRevoked
 	}
 
 	return claims, nil

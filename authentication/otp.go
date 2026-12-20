@@ -7,13 +7,10 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/IzomSoftware/GinWrapper/constants"
 	"github.com/IzomSoftware/GinWrapper/storage/redis"
 	"golang.org/x/crypto/bcrypt"
 )
-
-var ErrOtpNotFound = fmt.Errorf("Otp not found")
-var ErrOtpRateLimited = fmt.Errorf("Rate limited")
-var ErrOtpBadCode = fmt.Errorf("Bad otp code")
 
 type OTPManager struct {
 	redis       *redis.Storage
@@ -52,7 +49,7 @@ func (O *OTPManager) Issue(target string) (string, string, time.Duration, error)
 	}
 	cost := O.HashCost
 	if cost == 0 {
-		cost = bcrypt.MinCost
+		cost = bcrypt.DefaultCost
 	}
 	hashed, err := bcrypt.GenerateFromPassword([]byte(code), cost)
 	if err != nil {
@@ -85,13 +82,13 @@ func (O *OTPManager) Verify(target, code string) error {
 
 	hashed, err := O.redis.Get(otpKey)
 	if err != nil || hashed == "" {
-		return ErrOtpNotFound
+		return constants.ErrOtpNotFound
 	}
 
 	attemptsStr, err := O.redis.Get(otpAttemptsKey)
 	attempts, _ := strconv.Atoi(attemptsStr)
 	if err == nil && attempts >= O.MaxAttempts {
-		return ErrOtpRateLimited
+		return constants.ErrOtpRateLimited
 	}
 
 	if bcrypt.CompareHashAndPassword([]byte(hashed), []byte(code)) != nil {
@@ -100,7 +97,7 @@ func (O *OTPManager) Verify(target, code string) error {
 			ttl = 2 * time.Minute
 		}
 		O.redis.Set(otpAttemptsKey, strconv.Itoa(attempts+1), ttl)
-		return ErrOtpBadCode
+		return constants.ErrOtpBadCode
 	}
 
 	O.redis.Del(otpKey)

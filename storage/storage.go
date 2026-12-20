@@ -1,8 +1,6 @@
 package storage
 
 import (
-	"fmt"
-
 	"github.com/IzomSoftware/GinWrapper/configuration"
 	"github.com/IzomSoftware/GinWrapper/storage/redis"
 	"github.com/IzomSoftware/GinWrapper/storage/sql"
@@ -13,19 +11,17 @@ type Storage struct {
 	Redis *redis.Storage
 }
 
-var ErrNoStorageEnabled = fmt.Errorf("no storage backend enabled")
-
 func New(config *configuration.Config, creationSchema string) (*Storage, error) {
 	storage := &Storage{}
 	sql, err := initSQL(config, creationSchema)
 	if err != nil {
-		return nil, fmt.Errorf("sql init: %w", err)
+		return nil, err
 	}
 	storage.SQL = sql
 
 	redis, err := initRedis(config)
 	if err != nil {
-		return nil, fmt.Errorf("redis init: %w", err)
+		return nil, err
 	}
 	storage.Redis = redis
 

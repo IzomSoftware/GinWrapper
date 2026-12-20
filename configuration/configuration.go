@@ -1,10 +1,10 @@
 package configuration
 
 import (
-	"fmt"
 	"os"
 
 	"github.com/BurntSushi/toml"
+	"github.com/IzomSoftware/GinWrapper/constants"
 	"github.com/IzomSoftware/GinWrapper/random"
 )
 
@@ -237,8 +237,6 @@ var Default = Config{
 	},
 }
 
-var ErrMultipleStorageSources = fmt.Errorf("cannot enable multiple Redis/SQL databases at once")
-
 func (c *Config) IsStorageConfigured() bool {
 	return (c.DatabaseConfiguration.DedicatedRedisConfiguration.Enabled || c.DatabaseConfiguration.EmbeddedRedisConfiguration.Enabled) && (c.DatabaseConfiguration.MySQLConfiguration.Enabled || c.DatabaseConfiguration.SQLiteConfiguration.Enabled || c.DatabaseConfiguration.PostgreSQLConfiguration.Enabled)
 }
@@ -270,7 +268,7 @@ func LoadConfiguration(fileName string) (*Config, error) {
 
 	databaseConfiguration := configuration.DatabaseConfiguration
 	if (databaseConfiguration.SQLiteConfiguration.Enabled && databaseConfiguration.MySQLConfiguration.Enabled) || (databaseConfiguration.SQLiteConfiguration.Enabled && databaseConfiguration.PostgreSQLConfiguration.Enabled) || (databaseConfiguration.MySQLConfiguration.Enabled && databaseConfiguration.PostgreSQLConfiguration.Enabled) || (databaseConfiguration.DedicatedRedisConfiguration.Enabled && databaseConfiguration.EmbeddedRedisConfiguration.Enabled) {
-		return nil, ErrMultipleStorageSources
+		return nil, constants.ErrMultipleStorageSources
 	}
 
 	return &configuration, nil

@@ -17,7 +17,7 @@ func NewHashManager(hashCost int) HashManager {
 func (H *HashManager) GenerateHash(input string) (string, error) {
 	cost := H.HashCost
 	if cost == 0 {
-		cost = bcrypt.MinCost
+		cost = bcrypt.DefaultCost
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(input), cost)
 	if err != nil {
