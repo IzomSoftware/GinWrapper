@@ -8,6 +8,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib"
 
 	"github.com/IzomSoftware/GinWrapper/configuration"
+	"github.com/IzomSoftware/GinWrapper/constants"
 )
 
 type PostgreSQLStorage struct{}
@@ -24,7 +25,7 @@ func (P *PostgreSQLStorage) GetDBPool(config *configuration.SQLConfiguration) (*
 		postgreSQLConfig.SSLMode,
 	)
 
-	dbPool, err := sql.Open("pgx", dataSourceName)
+	dbPool, err := sql.Open(constants.PostgreSQLDriverName, dataSourceName)
 	if err != nil {
 		return nil, err
 	}

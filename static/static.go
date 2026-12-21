@@ -47,6 +47,7 @@ type StaticManager struct {
 	APIPrefix               string
 	BanDuration             time.Duration
 	ImmutablePrefixes       []string
+	DeniedPrefixes          []string
 	ImmutableCacheControl   string
 	DefaultCacheControl     string
 	SitemapRoute            string
@@ -239,11 +240,19 @@ func (S *StaticManager) ServeStaticFileOptimized(c *gin.Context, filePath, cache
 }
 
 func (S *StaticManager) ServeDir(c *gin.Context, root, cacheControl string) bool {
+	relPath := c.Param("filepath")
+	if len(S.DeniedPrefixes) > 0 {
+		for _, prefix := range S.DeniedPrefixes {
+			if strings.HasPrefix(filepath.Clean("/" + relPath), prefix) {
+				return false
+			}
+		}
+	}
 	rootDir := S.openRoot(root)
 	if rootDir == nil {
 		return false
 	}
-	return S.serveFromRoot(c, rootDir, c.Param("filepath"), cacheControl)
+	return S.serveFromRoot(c, rootDir, relPath, cacheControl)
 }
 
 func (S *StaticManager) InvalidResponse(c *gin.Context, storageRef *storage.Storage, cfg *configuration.Config) {

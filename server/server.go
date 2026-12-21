@@ -156,6 +156,7 @@ func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix st
 }
 func (S *Server) RegisterRoute(method string, path string, handler gin.HandlerFunc) {
 	S.Engine.Handle(method, path, handler)
+	S.Engine.HEAD(path, handler)
 }
 
 func (S *Server) LoadTemplates(path string) {
@@ -183,7 +184,7 @@ func (S *Server) Static(urlPrefix, fsRoot string, invalidHandler gin.HandlerFunc
 	fileServer := http.StripPrefix(urlPrefix, http.FileServer(http.Dir(fsRoot)))
 	root := fmt.Sprintf("%s%s", fsRoot, string(os.PathSeparator))
 
-	S.Engine.GET(fmt.Sprintf("%s/*filepath", urlPrefix), func(c *gin.Context) {
+	handler := func(c *gin.Context) {
 		filePath := filepath.Join(fsRoot, filepath.FromSlash(c.Param("filepath")))
 
 		if !strings.HasPrefix(fmt.Sprintf("%s%s", filePath, string(os.PathSeparator)), root) {
@@ -197,17 +198,19 @@ func (S *Server) Static(urlPrefix, fsRoot string, invalidHandler gin.HandlerFunc
 		}
 
 		fileServer.ServeHTTP(c.Writer, c.Request)
-	})
+	}
+	S.RegisterRoute("GET", fmt.Sprintf("%s/*filepath", urlPrefix), handler)
 }
 
 func (S *Server) StaticFile(urlPath string, filePath string, invalidHandler gin.HandlerFunc) {
-	S.Engine.GET(urlPath, func(c *gin.Context) {
+	handler := func(c *gin.Context) {
 		if _, err := os.Stat(filePath); err != nil {
 			invalidHandler(c)
 			return
 		}
 		http.ServeFile(c.Writer, c.Request, filePath)
-	})
+	}
+	S.RegisterRoute("GET", urlPath, handler)
 }
 
 func (S *Server) ListenAndServe() error {

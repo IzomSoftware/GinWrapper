@@ -36,6 +36,14 @@ func AbortInternalError(c *gin.Context, config configuration.ReverseProxyMode) {
 	Abort(c, http.StatusInternalServerError, config)
 }
 
+func AbortBadRequest(c *gin.Context, config configuration.ReverseProxyMode) {
+	Abort(c, http.StatusBadRequest, config)
+}
+
+func AbortNotFound(c *gin.Context, config configuration.ReverseProxyMode) {
+	Abort(c, http.StatusNotFound, config)
+}
+
 func BanIP(redis *redis.Storage, ip string, duration time.Duration) error {
 	return redis.Set(fmt.Sprintf("ban:%s", ip), "1", duration)
 }

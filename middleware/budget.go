@@ -60,3 +60,10 @@ func BudgetExceeded(r *redis.Storage, key string, limit int64, window time.Durat
 
 	return len(res) > 0 && res[0] > limit, nil
 }
+func BudgetRateLimited(r *redis.Storage, debug bool, key string, limit int64, window time.Duration) bool {
+	if debug {
+		return false
+	}
+	exceeded, err := BudgetExceeded(r, key, limit, window)
+	return err == nil && exceeded
+}

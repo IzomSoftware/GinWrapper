@@ -6,6 +6,7 @@ import (
 )
 
 const (
+	PostgreSQLDriverName = "pgx"
 	AcceptEncodingHeader = "Accept-Encoding"
 	MaxURLBytes          = 4096
 	MaxAttrValueBytes    = 4096
