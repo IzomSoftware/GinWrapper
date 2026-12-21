@@ -1,12 +1,17 @@
 package constants
 
-import "fmt"
+import (
+	"fmt"
+	"time"
+)
 
 const (
-	MaxURLBytes       = 4096
-	MaxAttrValueBytes = 4096
-	MaxImageDimension = 8192
-	MaxHTMLDepth      = 128
+	AcceptEncodingHeader = "Accept-Encoding"
+	MaxURLBytes          = 4096
+	MaxAttrValueBytes    = 4096
+	MaxImageDimension    = 8192
+	MaxHTMLDepth         = 128
+	DefaultSitemapCacheTTL = 10 * time.Minute
 )
 
 var (
@@ -36,9 +41,16 @@ var (
 	AllowedRelValues = map[string]bool{
 		"noopener": true, "noreferrer": true, "nofollow": true, "ugc": true, "sponsored": true,
 	}
+	UncompressedExtensions = map[string]struct{}{
+		".jpg": {}, ".jpeg": {}, ".png": {}, ".gif": {}, ".webp": {}, ".avif": {}, ".ico": {},
+		".woff": {}, ".woff2": {}, ".ttf": {}, ".otf": {}, ".eot": {},
+		".mp4": {}, ".webm": {}, ".ogg": {}, ".mp3": {}, ".wav": {}, ".mov": {}, ".m4v": {}, ".m4a": {},
+		".zip": {}, ".7z": {}, ".gz": {}, ".br": {}, ".pdf": {},
+	}
 )
 
 var (
+	ApiNotFoundBody           = []byte(`{"error":"not_found"}`)
 	ErrInvalidToken           = fmt.Errorf("Invalid token")
 	ErrInvalidSigning         = fmt.Errorf("Invalid signing method")
 	ErrInvalidTokenType       = fmt.Errorf("Invalid token type")
