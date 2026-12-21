@@ -2,6 +2,7 @@ package cidr
 
 import (
 	"net"
+	"net/netip"
 	"strings"
 
 	"github.com/IzomSoftware/GinWrapper/configuration"
@@ -27,4 +28,32 @@ func GetIP(c *gin.Context, config configuration.ReverseProxyMode) string {
 		ip = host
 	}
 	return ip
+}
+
+func ValidIPorCIDR(s string) bool {
+	if strings.IndexByte(s, '/') >= 0 {
+		_, err := netip.ParsePrefix(s)
+		return err == nil
+	}
+	addr, err := netip.ParseAddr(s)
+	return err == nil && addr.Zone() == ""
+}
+
+func IsBroadCIDR(s string) bool {
+	if strings.IndexByte(s, '/') < 0 {
+		addr, err := netip.ParseAddr(s)
+		return err != nil || addr.Zone() != ""
+	}
+	prefix, err := netip.ParsePrefix(s)
+	if err != nil {
+		return true
+	}
+	switch {
+	case prefix.Addr().Is4():
+		return prefix.Bits() < 24
+	case prefix.Addr().Is4In6():
+		return prefix.Bits() < 120
+	default:
+		return prefix.Bits() < 64
+	}
 }
