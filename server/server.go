@@ -18,6 +18,12 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+var loginDummyHash = func() string {
+	hashManager := authentication.NewHashManager(0)
+	hash, _ := hashManager.GenerateHash("ginwrapper-login-dummy")
+	return hash
+}()
+
 type Server struct {
 	configuration  *configuration.Config
 	storage        *storage.Storage
@@ -74,7 +80,12 @@ func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, iden
 		err := S.storage.SQL.QueryRow(
 			query, key,
 		).Scan(&userID, &hash)
-		if err != nil || hashManager.ValidateHash(hash, val) != nil {
+		if err != nil {
+			hashManager.ValidateHash(loginDummyHash, val)
+			response.AbortUnauthorized(c, config)
+			return
+		}
+		if hashManager.ValidateHash(hash, val) != nil {
 			response.AbortUnauthorized(c, config)
 			return
 		}

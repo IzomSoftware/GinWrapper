@@ -2,6 +2,7 @@ package cidr
 
 import (
 	"net"
+	"strings"
 
 	"github.com/IzomSoftware/GinWrapper/configuration"
 	"github.com/gin-gonic/gin"
@@ -14,8 +15,7 @@ func GetIP(c *gin.Context, config configuration.ReverseProxyMode) string {
 		ip = c.ClientIP()
 
 		if config.ReadHeaderExplicitly {
-			extracted := c.GetHeader(config.ExplicitReadHeader)
-			if extracted != "" {
+			if extracted := strings.TrimSpace(c.GetHeader(config.ExplicitReadHeader)); net.ParseIP(extracted) != nil {
 				ip = extracted
 			}
 		}
