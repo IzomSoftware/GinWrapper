@@ -40,7 +40,6 @@ var rateLimitScript = redis.Script(`
     return 0
 `)
 
-
 func RateLimitCheck(redis *redis.Storage, rateLimitConfig configuration.RateLimitProtection, banDuration time.Duration, reverseProxyConfig configuration.ReverseProxyMode) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		ip := cidr.GetIP(c, reverseProxyConfig)
@@ -48,7 +47,7 @@ func RateLimitCheck(redis *redis.Storage, rateLimitConfig configuration.RateLimi
 
 		result, err := redis.RunScript(rateLimitScript, []string{fmt.Sprintf("ratelimit:%s", ip)}, rateLimitConfig.Rate, rateLimitConfig.Window*1000, now).Int64()
 		if err != nil {
-			logger.Error("rate limit check failed", "ip", ip, "err", err)
+			logger.Error("ratelimit.go: rate limit check failed", "ip", ip, "err", err)
 			c.Next()
 			return
 		}

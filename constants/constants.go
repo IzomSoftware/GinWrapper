@@ -6,12 +6,12 @@ import (
 )
 
 const (
-	PostgreSQLDriverName = "pgx"
-	AcceptEncodingHeader = "Accept-Encoding"
-	MaxURLBytes          = 4096
-	MaxAttrValueBytes    = 4096
-	MaxImageDimension    = 8192
-	MaxHTMLDepth         = 128
+	PostgreSQLDriverName   = "pgx"
+	AcceptEncodingHeader   = "Accept-Encoding"
+	MaxURLBytes            = 4096
+	MaxAttrValueBytes      = 4096
+	MaxImageDimension      = 8192
+	MaxHTMLDepth           = 128
 	DefaultSitemapCacheTTL = 10 * time.Minute
 )
 

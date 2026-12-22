@@ -16,7 +16,7 @@ func BanCheck(redis *redis.Storage, config configuration.ReverseProxyMode) gin.H
 		ip := cidr.GetIP(c, config)
 		banned, err := redis.Exists(fmt.Sprintf("ban:%s", ip))
 		if err != nil {
-			logger.Error("ban check failed", "ip", ip, "err", err)
+			logger.Error("ban.go: ban check failed", "ip", ip, "err", err)
 			response.AbortInternalError(c, config)
 			return
 		}

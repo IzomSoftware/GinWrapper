@@ -77,7 +77,7 @@ func ProtectedInvalidResponse(engine *gin.Engine, redisStore *redis.Storage, thr
 		probeKey := fmt.Sprintf("probe:%s", ip)
 		probeCount, err := redisStore.RunScript(pathScript, []string{probeKey}, windowSeconds).Int64()
 		if err != nil {
-			logger.Error("probing counter failed", "ip", ip, "err", err)
+			logger.Error("response.go: probing counter failed", "ip", ip, "err", err)
 			InvalidResponse(c)
 			return
 		}

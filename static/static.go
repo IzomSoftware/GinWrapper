@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"database/sql"
 	"encoding/xml"
-	"log/slog"
 	"mime"
 	"net/http"
 	"net/url"
@@ -19,6 +18,7 @@ import (
 	"github.com/IzomSoftware/GinWrapper/cidr"
 	"github.com/IzomSoftware/GinWrapper/configuration"
 	"github.com/IzomSoftware/GinWrapper/constants"
+	"github.com/IzomSoftware/GinWrapper/logger"
 	"github.com/IzomSoftware/GinWrapper/response"
 	"github.com/IzomSoftware/GinWrapper/storage"
 	"github.com/gin-gonic/gin"
@@ -243,7 +243,7 @@ func (S *StaticManager) ServeDir(c *gin.Context, root, cacheControl string) bool
 	relPath := c.Param("filepath")
 	if len(S.DeniedPrefixes) > 0 {
 		for _, prefix := range S.DeniedPrefixes {
-			if strings.HasPrefix(filepath.Clean("/" + relPath), prefix) {
+			if strings.HasPrefix(filepath.Clean("/"+relPath), prefix) {
 				return false
 			}
 		}
@@ -259,7 +259,7 @@ func (S *StaticManager) InvalidResponse(c *gin.Context, storageRef *storage.Stor
 	if storageRef.Redis != nil {
 		ip := cidr.GetIP(c, cfg.ReverseProxyMode)
 		if err := response.BanIP(storageRef.Redis, ip, S.BanDuration); err != nil {
-			slog.Warn("probe ban failed", "ip", ip, "err", err)
+			logger.Error("err", err)
 		}
 	}
 	response.AbortForbidden(c, cfg.ReverseProxyMode)
@@ -345,7 +345,7 @@ func (S *StaticManager) buildSitemapUncached(storageRef *storage.Storage) ([]byt
 	for _, q := range S.SitemapQueries {
 		rows, err := storageRef.SQL.Query(q.Query)
 		if err != nil {
-			slog.Error("sitemap query failed", "err", err)
+			logger.Error("static.go: sitemap query failed", "err", err)
 			allOK = false
 			continue
 		}
@@ -363,7 +363,7 @@ func (S *StaticManager) buildSitemapUncached(storageRef *storage.Storage) ([]byt
 			}, &hasURLs)
 		}
 		if err := rows.Err(); err != nil {
-			slog.Error("sitemap row scan failed", "err", err)
+			logger.Error("static.go: sitemap row scan failed", "err", err)
 			allOK = false
 		}
 		rows.Close()
