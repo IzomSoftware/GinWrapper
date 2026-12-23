@@ -32,7 +32,7 @@ func BudgetLimit(r *redis.Storage, prefix string, identity func(*gin.Context) (s
 		key := fmt.Sprintf("%s:%s", prefix, id)
 		res, err := r.RunScript(budgetScript, []string{key}, window).Int64Slice()
 		if err != nil || len(res) < 2 {
-			c.Next()
+			response.AbortInternalError(c, config)
 			return
 		}
 

@@ -1,6 +1,7 @@
 package server
 
 import (
+	"errors"
 	"fmt"
 	"net/http"
 	"os"
@@ -125,6 +126,11 @@ func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix st
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxSize)
 		uploadedFile, err := c.FormFile(field)
 		if err != nil {
+			var maxBytesErr *http.MaxBytesError
+			if errors.As(err, &maxBytesErr) {
+				response.Abort(c, http.StatusRequestEntityTooLarge, config)
+				return
+			}
 			response.Abort(c, http.StatusBadRequest, config)
 			return
 		}
@@ -207,6 +213,11 @@ func (S *Server) SetInvalid(handler gin.HandlerFunc) {
 }
 
 func (S *Server) Static(urlPrefix, fsRoot string, invalidHandler gin.HandlerFunc) {
+	if invalidHandler == nil {
+		invalidHandler = func(c *gin.Context) {
+			response.AbortNotFound(c, S.configuration.ReverseProxyMode)
+		}
+	}
 	urlPrefix = path.Clean(fmt.Sprintf("/%s", urlPrefix))
 	fsRoot = filepath.Clean(fsRoot)
 	fileServer := http.StripPrefix(urlPrefix, http.FileServer(http.Dir(fsRoot)))
