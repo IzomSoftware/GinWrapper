@@ -120,7 +120,7 @@ func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, iden
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})
 }
-func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix string, uploadDir string, allowedExt map[string]struct{}, maxSize int64, config configuration.ReverseProxyMode, middlewares ...gin.HandlerFunc) {
+func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix string, uploadDir string, allowedExtensions map[string]struct{}, maxSize int64, config configuration.ReverseProxyMode, middlewares ...gin.HandlerFunc) {
 	handler := func(c *gin.Context) {
 		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, maxSize)
 		uploadedFile, err := c.FormFile(field)
@@ -133,7 +133,7 @@ func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix st
 			return
 		}
 		extension := file.GetFileExtension(uploadedFile.Filename)
-		if _, ok := allowedExt[extension]; !ok {
+		if _, ok := allowedExtensions[extension]; !ok {
 			response.Abort(c, http.StatusUnsupportedMediaType, config)
 			return
 		}
@@ -148,7 +148,7 @@ func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix st
 			response.AbortInternalError(c, config)
 			return
 		}
-		if _, ok := allowedExt[mime]; !ok {
+		if _, ok := allowedExtensions[mime]; !ok {
 			response.Abort(c, http.StatusUnsupportedMediaType, config)
 			return
 		}
