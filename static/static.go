@@ -19,6 +19,7 @@ import (
 	"github.com/IzomSoftware/GinWrapper/configuration"
 	"github.com/IzomSoftware/GinWrapper/constants"
 	"github.com/IzomSoftware/GinWrapper/logger"
+	"github.com/IzomSoftware/GinWrapper/parse"
 	"github.com/IzomSoftware/GinWrapper/response"
 	"github.com/IzomSoftware/GinWrapper/storage"
 	"github.com/gin-gonic/gin"
@@ -140,7 +141,7 @@ func parseAcceptEncodings(header string) (wantBr, wantGzip bool) {
 
 func (S *StaticManager) cachePolicy(urlPath string) string {
 	for _, prefix := range S.ImmutablePrefixes {
-		if strings.HasPrefix(urlPath, prefix) {
+		if parse.PrefixMatch(urlPath, prefix) {
 			return S.ImmutableCacheControl
 		}
 	}
@@ -243,7 +244,7 @@ func (S *StaticManager) ServeDir(c *gin.Context, root, cacheControl string) bool
 	relPath := c.Param("filepath")
 	if len(S.DeniedPrefixes) > 0 {
 		for _, prefix := range S.DeniedPrefixes {
-			if strings.HasPrefix(filepath.Clean("/"+relPath), prefix) {
+			if parse.PrefixMatch(filepath.Clean("/"+relPath), prefix) {
 				return false
 			}
 		}
@@ -266,8 +267,14 @@ func (S *StaticManager) InvalidResponse(c *gin.Context, storageRef *storage.Stor
 }
 
 func (S *StaticManager) ServeSPA(c *gin.Context) {
+	if method := c.Request.Method; method != http.MethodGet && method != http.MethodHead {
+		c.Header("Allow", "GET, HEAD")
+		c.Status(http.StatusMethodNotAllowed)
+		return
+	}
+
 	p := c.Request.URL.Path
-	if strings.HasPrefix(p, S.APIPrefix) {
+	if parse.PrefixMatch(p, S.APIPrefix) {
 		c.Data(http.StatusNotFound, "application/json; charset=utf-8", constants.ApiNotFoundBody)
 		return
 	}

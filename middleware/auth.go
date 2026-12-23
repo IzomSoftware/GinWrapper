@@ -3,6 +3,7 @@ package middleware
 import (
 	"errors"
 	"net/http"
+	"net/url"
 	"strings"
 	"time"
 
@@ -78,6 +79,17 @@ func AuthenticationWithCookie(jwtManager *authentication.JWTManager, redis *redi
 		c.Next()
 	}
 }
+func requestOrigin(c *gin.Context) string {
+	if origin := c.GetHeader("Origin"); origin != "" {
+		return origin
+	}
+	if referer := c.GetHeader("Referer"); referer != "" {
+		if u, err := url.Parse(referer); err == nil && u.Scheme != "" && u.Host != "" {
+			return u.Scheme + "://" + u.Host
+		}
+	}
+	return ""
+}
 
 func CSRFCheck(redis *redis.Storage, banDuration time.Duration, config configuration.Config) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -88,10 +100,7 @@ func CSRFCheck(redis *redis.Storage, banDuration time.Duration, config configura
 			return
 		}
 
-		origin := c.GetHeader("Origin")
-		if origin == "" {
-			origin = c.GetHeader("Referer")
-		}
+		origin := requestOrigin(c)
 
 		allowedOrigins := config.Protections.AllowedOrigins
 		if len(allowedOrigins) == 0 {

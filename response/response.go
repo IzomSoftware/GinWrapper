@@ -69,9 +69,8 @@ func InvalidResponse(c *gin.Context) {
 }
 
 func ProtectedInvalidResponse(engine *gin.Engine, redisStore *redis.Storage, threshold, windowSeconds int64, banDuration time.Duration, config configuration.ReverseProxyMode) gin.HandlerFunc {
-	registeredPaths := RegisteredPaths(engine)
-
 	return func(c *gin.Context) {
+		registeredPaths := RegisteredPaths(engine)
 		ip := cidr.GetIP(c, config)
 
 		probeKey := fmt.Sprintf("probe:%s", ip)

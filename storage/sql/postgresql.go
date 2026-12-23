@@ -16,7 +16,7 @@ type PostgreSQLStorage struct{}
 func (P *PostgreSQLStorage) GetDBPool(config *configuration.SQLConfiguration) (*sql.DB, error) {
 	postgreSQLConfig := config.PostgreSQLConfiguration
 	dataSourceName := fmt.Sprintf(
-		"host=%s port=%d user=%s password=%s dbname=%s sslmode=%s",
+		"host=%s port=%d user=%s password=%s dbname=%s sslmode=%s default_query_exec_mode=simple_protocol",
 		postgreSQLConfig.Hostname,
 		postgreSQLConfig.Port,
 		postgreSQLConfig.Username,

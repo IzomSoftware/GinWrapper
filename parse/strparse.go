@@ -34,3 +34,10 @@ func Unique(base string, exists func(string) bool) string {
 	}
 	return str
 }
+
+func PrefixMatch(urlPath, prefix string) bool {
+	if !strings.HasPrefix(urlPath, prefix) {
+		return false
+	}
+	return len(urlPath) == len(prefix) || urlPath[len(prefix)] == '/'
+}

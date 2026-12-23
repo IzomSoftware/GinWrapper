@@ -122,6 +122,9 @@ func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, iden
 				S.jwtManager.Revoke(jc.JTI)
 			}
 		}
+		if refreshClaims, err := S.jwtManager.ValidateJWT(S.jwtManager.GetRefreshCookie(c), "refresh"); err == nil {
+			S.jwtManager.Revoke(refreshClaims.JTI)
+		}
 		S.jwtManager.ClearAuthCookies(c)
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})

@@ -1,6 +1,7 @@
 package configuration
 
 import (
+	"maps"
 	"os"
 
 	"github.com/BurntSushi/toml"
@@ -243,6 +244,10 @@ func (c *Config) IsStorageConfigured() bool {
 
 func LoadConfiguration(fileName string) (*Config, error) {
 	configuration := Default
+
+	configuration.Protections.AllowedOrigins = append([]string(nil), Default.Protections.AllowedOrigins...)
+	configuration.Protections.OrderingProtection.Orders = maps.Clone(Default.Protections.OrderingProtection.Orders)
+	configuration.ReverseProxyMode.IPList = append([]string(nil), Default.ReverseProxyMode.IPList...)
 
 	if _, err := os.Stat(fileName); os.IsNotExist(err) {
 		file, err := os.OpenFile(fileName, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
