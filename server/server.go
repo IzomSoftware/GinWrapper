@@ -165,9 +165,26 @@ func (S *Server) RegisterFileUploadRoute(field string, path string, urlPrefix st
 	}
 	S.Engine.POST(path, append(middlewares, handler)...)
 }
+
+func (S *Server) GetRouteMethods(path string) map[string]struct{} {
+	methods := make(map[string]struct{})
+	for _, r := range S.Engine.Routes() {
+		if r.Path == path {
+			methods[r.Method] = struct{}{}
+		}
+	}
+	return methods
+}
+
 func (S *Server) RegisterRoute(method string, path string, handler gin.HandlerFunc) {
 	S.Engine.Handle(method, path, handler)
-	S.Engine.HEAD(path, handler)
+
+	if method == http.MethodGet && method != http.MethodHead {
+		methods := S.GetRouteMethods(path)
+		if _, ok := methods[http.MethodHead]; !ok {
+			S.Engine.HEAD(path, handler)
+		}
+	}
 }
 
 func (S *Server) LoadTemplates(path string) {

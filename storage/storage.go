@@ -2,6 +2,7 @@ package storage
 
 import (
 	"github.com/IzomSoftware/GinWrapper/configuration"
+	"github.com/IzomSoftware/GinWrapper/constants"
 	"github.com/IzomSoftware/GinWrapper/storage/redis"
 	"github.com/IzomSoftware/GinWrapper/storage/sql"
 )
@@ -53,7 +54,7 @@ func initSQL(config *configuration.Config, creationSchema string) (*sql.Storage,
 			creationSchema,
 		)
 	} else {
-		return nil, nil
+		return nil, constants.ErrNoStorageEnabled
 	}
 
 	if err != nil {
@@ -87,7 +88,7 @@ func initRedis(config *configuration.Config) (*redis.Storage, error) {
 		)
 	}
 
-	return nil, nil
+	return nil, constants.ErrNoStorageEnabled
 }
 
 func (storage *Storage) Close() error {
