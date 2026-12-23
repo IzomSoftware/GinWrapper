@@ -245,7 +245,7 @@ func LoadConfiguration(fileName string) (*Config, error) {
 	configuration := Default
 
 	if _, err := os.Stat(fileName); os.IsNotExist(err) {
-		file, err := os.Create(fileName)
+		file, err := os.OpenFile(fileName, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
 		if err != nil {
 			return nil, err
 		}

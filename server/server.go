@@ -11,11 +11,13 @@ import (
 
 	"github.com/IzomSoftware/GinWrapper/authentication"
 	"github.com/IzomSoftware/GinWrapper/configuration"
+	"github.com/IzomSoftware/GinWrapper/constants"
 	"github.com/IzomSoftware/GinWrapper/file"
 	"github.com/IzomSoftware/GinWrapper/logger"
 	"github.com/IzomSoftware/GinWrapper/random"
 	"github.com/IzomSoftware/GinWrapper/response"
 	"github.com/IzomSoftware/GinWrapper/storage"
+	"github.com/IzomSoftware/GinWrapper/storage/redis"
 	"github.com/gin-gonic/gin"
 )
 
@@ -111,6 +113,9 @@ func (S *Server) RegisterAuthRoutes(hashManager authentication.HashManager, iden
 		S.jwtManager.SetAuthCookies(c, pair, S.configuration.Protections.JWTProtection.JWTExpiration)
 		c.JSON(http.StatusOK, gin.H{"ok": true})
 	})
+	if S.storage != nil && S.storage.Redis != nil {
+		S.jwtManager.SetRevokedChecker(&redis.RedisRevokedChecker{Redis: S.storage.Redis})
+	}
 	S.Engine.POST(fmt.Sprintf("%s/logout", basePath), func(c *gin.Context) {
 		if claims, exists := c.Get("claims"); exists {
 			if jc, ok := claims.(*authentication.JWTClaims); ok {
@@ -185,7 +190,7 @@ func (S *Server) GetRouteMethods(path string) map[string]struct{} {
 func (S *Server) RegisterRoute(method string, path string, handler gin.HandlerFunc) {
 	S.Engine.Handle(method, path, handler)
 
-	if method == http.MethodGet && method != http.MethodHead {
+	if method == http.MethodGet {
 		methods := S.GetRouteMethods(path)
 		if _, ok := methods[http.MethodHead]; !ok {
 			S.Engine.HEAD(path, handler)
@@ -197,12 +202,16 @@ func (S *Server) LoadTemplates(path string) {
 	S.Engine.LoadHTMLGlob(path)
 }
 
-func (S *Server) LoadStatics(protection bool, basePath string, path string) {
+func (S *Server) LoadStatics(protection bool, basePath string, path string) error {
 	if protection {
+		if S.invalidHandler == nil {
+			return constants.ErrInvalidHandlerNil
+		}
 		S.Static(basePath, path, *S.invalidHandler)
 	} else {
 		S.Engine.Static(basePath, path)
 	}
+	return nil
 }
 
 func (S *Server) SetInvalid(handler gin.HandlerFunc) {
@@ -213,11 +222,6 @@ func (S *Server) SetInvalid(handler gin.HandlerFunc) {
 }
 
 func (S *Server) Static(urlPrefix, fsRoot string, invalidHandler gin.HandlerFunc) {
-	if invalidHandler == nil {
-		invalidHandler = func(c *gin.Context) {
-			response.AbortNotFound(c, S.configuration.ReverseProxyMode)
-		}
-	}
 	urlPrefix = path.Clean(fmt.Sprintf("/%s", urlPrefix))
 	fsRoot = filepath.Clean(fsRoot)
 	fileServer := http.StripPrefix(urlPrefix, http.FileServer(http.Dir(fsRoot)))

@@ -2,6 +2,7 @@ package redis
 
 import (
 	"context"
+	"fmt"
 	"time"
 
 	"github.com/IzomSoftware/GinWrapper/configuration"
@@ -93,4 +94,20 @@ func (S *Storage) Ping(ctx context.Context) error {
 
 func (S *Storage) TTL(key string) (time.Duration, error) {
 	return S.client.TTL(context.Background(), key).Result()
+}
+
+type RedisRevokedChecker struct {
+	Redis *Storage
+}
+
+func (R *RedisRevokedChecker) Revoke(jti string, ttl time.Duration) error {
+	return R.Redis.Set(fmt.Sprintf("revoked:%s", jti), "1", ttl)
+}
+
+func (R *RedisRevokedChecker) Revoked(jti string) bool {
+	exists, err := R.Redis.Exists(fmt.Sprintf("revoked:%s", jti))
+	if err != nil {
+		return false
+	}
+	return exists
 }

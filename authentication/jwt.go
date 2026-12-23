@@ -43,7 +43,10 @@ type JWTManager struct {
 	checker            RevokedChecker
 }
 
-func NewJWTManager(httpOnly bool, sameSite http.SameSite, secureCookies bool, secret string, domain string, issuer string, cookieName string, refreshCookieName string, accessExpiry time.Duration, refreshExpiry time.Duration) *JWTManager {
+func NewJWTManager(httpOnly bool, sameSite http.SameSite, secureCookies bool, secret string, domain string, issuer string, cookieName string, refreshCookieName string, accessExpiry time.Duration, refreshExpiry time.Duration) (*JWTManager, error) {
+	if secret == "" {
+		return nil, constants.ErrEmptyJWTSecret
+	}
 	return &JWTManager{
 		httpOnly:           httpOnly,
 		sameSite:           sameSite,
@@ -55,7 +58,7 @@ func NewJWTManager(httpOnly bool, sameSite http.SameSite, secureCookies bool, se
 		RefreshCookieName:  refreshCookieName,
 		accessTokenExpiry:  accessExpiry,
 		refreshTokenExpiry: refreshExpiry,
-	}
+	}, nil
 }
 
 func (J *JWTManager) GenerateJWTPair(uuid string, username string) (*JWTPair, error) {

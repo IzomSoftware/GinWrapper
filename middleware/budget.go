@@ -19,6 +19,12 @@ local ttl = redis.call("TTL", KEYS[1])
 return {n, ttl}
 `)
 
+var budgetPeekScript = redis.Script(`
+local n = redis.call("GET", KEYS[1])
+if not n then return 0 end
+return tonumber(n)
+`)
+
 func BudgetLimit(r *redis.Storage, prefix string, identity func(*gin.Context) (string, bool), limit int64, windowIn time.Duration, config configuration.ReverseProxyMode) gin.HandlerFunc {
 	window := max(1, int64(windowIn.Seconds()))
 
@@ -52,18 +58,18 @@ func BudgetLimit(r *redis.Storage, prefix string, identity func(*gin.Context) (s
 	}
 }
 
-func BudgetExceeded(r *redis.Storage, key string, limit int64, window time.Duration) (bool, error) {
-	res, err := r.RunScript(budgetScript, []string{key}, max(1, int64(window.Seconds()))).Int64Slice()
+func BudgetExceeded(r *redis.Storage, key string, limit int64) (bool, error) {
+	n, err := r.RunScript(budgetPeekScript, []string{key}).Int64()
 	if err != nil {
 		return false, err
 	}
-
-	return len(res) > 0 && res[0] > limit, nil
+	return n > limit, nil
 }
-func BudgetRateLimited(r *redis.Storage, debug bool, key string, limit int64, window time.Duration) bool {
+
+func BudgetRateLimited(r *redis.Storage, debug bool, key string, limit int64) bool {
 	if debug {
 		return false
 	}
-	exceeded, err := BudgetExceeded(r, key, limit, window)
+	exceeded, err := BudgetExceeded(r, key, limit)
 	return err == nil && exceeded
 }
