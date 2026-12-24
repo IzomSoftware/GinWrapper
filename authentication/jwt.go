@@ -133,7 +133,7 @@ func (J *JWTManager) ValidateJWT(jwtStr string, tokenType string) (*JWTClaims, e
 	if err != nil {
 		return nil, err
 	}
-	if J.checker != nil && claims.JTI != "" &&  checked{
+	if J.checker != nil && claims.JTI != "" && checked {
 		return nil, constants.ErrRevoked
 	}
 
