@@ -24,20 +24,23 @@ func Slug(str string) string {
 	return str
 }
 
-func Unique(base string, exists func(string) bool) string {
+func Unique(base string, exclude map[string]bool, exists func(string) bool) (string, error) {
 	str := base
 	for attempt := 0; attempt < 3; attempt++ {
-		if !exists(str) {
-			return str
+		if !exclude[str] && !exists(str) {
+			return str, nil
 		}
 		str = fmt.Sprintf("%s-%d", base, time.Now().UnixNano())
 	}
-	return str
+	return "", constants.ErrUniqueGenerationFailed
 }
 
 func PrefixMatch(urlPath, prefix string) bool {
 	if !strings.HasPrefix(urlPath, prefix) {
 		return false
 	}
-	return len(urlPath) == len(prefix) || urlPath[len(prefix)] == '/'
+	if len(urlPath) == len(prefix) || strings.HasSuffix(prefix, "/") {
+		return true
+	}
+	return urlPath[len(prefix)] == '/'
 }

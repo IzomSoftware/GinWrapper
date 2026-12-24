@@ -103,11 +103,6 @@ func CSRFCheck(redis *redis.Storage, banDuration time.Duration, config configura
 		origin := requestOrigin(c)
 
 		allowedOrigins := config.Protections.AllowedOrigins
-		if len(allowedOrigins) == 0 {
-			c.Next()
-			return
-		}
-
 		allowed := false
 
 		for _, a := range allowedOrigins {

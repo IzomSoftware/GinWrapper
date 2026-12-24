@@ -104,10 +104,10 @@ func (R *RedisRevokedChecker) Revoke(jti string, ttl time.Duration) error {
 	return R.Redis.Set(fmt.Sprintf("revoked:%s", jti), "1", ttl)
 }
 
-func (R *RedisRevokedChecker) Revoked(jti string) bool {
+func (R *RedisRevokedChecker) Revoked(jti string) (bool, error) {
 	exists, err := R.Redis.Exists(fmt.Sprintf("revoked:%s", jti))
 	if err != nil {
-		return false
+		return false, err
 	}
-	return exists
+	return exists, nil
 }

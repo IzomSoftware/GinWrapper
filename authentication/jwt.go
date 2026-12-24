@@ -11,7 +11,7 @@ import (
 )
 
 type RevokedChecker interface {
-	Revoked(jti string) bool
+	Revoked(jti string) (bool, error)
 	Revoke(jti string, ttl time.Duration) error
 }
 
@@ -129,7 +129,11 @@ func (J *JWTManager) ValidateJWT(jwtStr string, tokenType string) (*JWTClaims, e
 		return nil, constants.ErrInvalidTokenType
 	}
 
-	if J.checker != nil && claims.JTI != "" && J.checker.Revoked(claims.JTI) {
+	checked, err := J.checker.Revoked(claims.JTI)
+	if err != nil {
+		return nil, err
+	}
+	if J.checker != nil && claims.JTI != "" &&  checked{
 		return nil, constants.ErrRevoked
 	}
 

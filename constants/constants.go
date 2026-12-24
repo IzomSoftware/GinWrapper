@@ -65,6 +65,7 @@ var (
 	ErrNoStorageEnabled       = fmt.Errorf("no storage backend enabled")
 	ErrMultipleStorageSources = fmt.Errorf("cannot enable multiple Redis/SQL databases at once")
 	ErrInvalidHandlerNil      = fmt.Errorf("Invalid handler is nil")
+	ErrUniqueGenerationFailed = fmt.Errorf("Unique generation failed")
 	EmailRegex                = regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
 	UsernameRegex             = regexp.MustCompile(`^[a-zA-Z0-9_.\-]+$`)
 	SlugReplacer              = strings.NewReplacer(
