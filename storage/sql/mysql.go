@@ -7,7 +7,7 @@ import (
 
 	_ "github.com/go-sql-driver/mysql"
 
-	"github.com/IzomSoftware/GinWrapper/configuration"
+	"github.com/IzomSoftware/Kopler/configuration"
 )
 
 type MYSQLStorage struct{}

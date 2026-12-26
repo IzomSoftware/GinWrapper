@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/IzomSoftware/GinWrapper/constants"
+	"github.com/IzomSoftware/Kopler/constants"
 	"golang.org/x/net/html"
 )
 

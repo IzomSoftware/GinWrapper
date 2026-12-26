@@ -7,11 +7,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/IzomSoftware/GinWrapper/authentication"
-	"github.com/IzomSoftware/GinWrapper/configuration"
-	"github.com/IzomSoftware/GinWrapper/constants"
-	"github.com/IzomSoftware/GinWrapper/response"
-	"github.com/IzomSoftware/GinWrapper/storage/redis"
+	"github.com/IzomSoftware/Kopler/authentication"
+	"github.com/IzomSoftware/Kopler/configuration"
+	"github.com/IzomSoftware/Kopler/constants"
+	"github.com/IzomSoftware/Kopler/response"
+	"github.com/IzomSoftware/Kopler/storage/redis"
 	"github.com/gin-gonic/gin"
 )
 

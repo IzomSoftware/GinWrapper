@@ -1,8 +1,8 @@
 package middleware
 
 import (
-	"github.com/IzomSoftware/GinWrapper/configuration"
-	"github.com/IzomSoftware/GinWrapper/logger"
+	"github.com/IzomSoftware/Kopler/configuration"
+	"github.com/IzomSoftware/Kopler/logger"
 	"github.com/gin-gonic/gin"
 )
 

@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"strings"
 
-	"github.com/IzomSoftware/GinWrapper/configuration"
+	"github.com/IzomSoftware/Kopler/configuration"
 )
 
 type StorageImplementation interface {

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/IzomSoftware/GinWrapper/constants"
+	"github.com/IzomSoftware/Kopler/constants"
 )
 
 func ValidEmail(s string) bool {

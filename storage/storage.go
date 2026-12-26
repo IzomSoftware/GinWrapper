@@ -1,10 +1,10 @@
 package storage
 
 import (
-	"github.com/IzomSoftware/GinWrapper/configuration"
-	"github.com/IzomSoftware/GinWrapper/constants"
-	"github.com/IzomSoftware/GinWrapper/storage/redis"
-	"github.com/IzomSoftware/GinWrapper/storage/sql"
+	"github.com/IzomSoftware/Kopler/configuration"
+	"github.com/IzomSoftware/Kopler/constants"
+	"github.com/IzomSoftware/Kopler/storage/redis"
+	"github.com/IzomSoftware/Kopler/storage/sql"
 )
 
 type Storage struct {

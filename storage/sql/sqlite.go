@@ -5,7 +5,7 @@ import (
 
 	_ "github.com/mattn/go-sqlite3"
 
-	"github.com/IzomSoftware/GinWrapper/configuration"
+	"github.com/IzomSoftware/Kopler/configuration"
 )
 
 type SQLiteStorage struct{}

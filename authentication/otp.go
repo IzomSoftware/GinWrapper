@@ -7,8 +7,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/IzomSoftware/GinWrapper/constants"
-	"github.com/IzomSoftware/GinWrapper/storage/redis"
+	"github.com/IzomSoftware/Kopler/constants"
+	"github.com/IzomSoftware/Kopler/storage/redis"
 	"golang.org/x/crypto/bcrypt"
 )
 

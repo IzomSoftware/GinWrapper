@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/IzomSoftware/GinWrapper/constants"
-	"github.com/IzomSoftware/GinWrapper/random"
+	"github.com/IzomSoftware/Kopler/constants"
+	"github.com/IzomSoftware/Kopler/random"
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
 )

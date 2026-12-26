@@ -5,8 +5,8 @@ import (
 	"os"
 
 	"github.com/BurntSushi/toml"
-	"github.com/IzomSoftware/GinWrapper/constants"
-	"github.com/IzomSoftware/GinWrapper/random"
+	"github.com/IzomSoftware/Kopler/constants"
+	"github.com/IzomSoftware/Kopler/random"
 )
 
 type TlsConfiguration struct {
@@ -176,7 +176,7 @@ var Default = Config{
 			Port:                   3306,
 			Username:               "root",
 			Password:               "",
-			Database:               "GinWrapper",
+			Database:               "Kopler",
 			TLSEnabled:             false,
 			SkipTLSVerification:    false,
 			Charset:                "utf8mb4",
@@ -191,7 +191,7 @@ var Default = Config{
 			Port:                   5432,
 			Username:               "postgres",
 			Password:               "",
-			Database:               "GinWrapper",
+			Database:               "Kopler",
 			SSLMode:                "disable",
 			MaxOpenConnections:     25,
 			MaxIdleConnections:     5,

@@ -7,8 +7,8 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
-	"github.com/IzomSoftware/GinWrapper/configuration"
-	"github.com/IzomSoftware/GinWrapper/constants"
+	"github.com/IzomSoftware/Kopler/configuration"
+	"github.com/IzomSoftware/Kopler/constants"
 )
 
 type PostgreSQLStorage struct{}

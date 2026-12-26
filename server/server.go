@@ -9,21 +9,21 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/IzomSoftware/GinWrapper/authentication"
-	"github.com/IzomSoftware/GinWrapper/configuration"
-	"github.com/IzomSoftware/GinWrapper/constants"
-	"github.com/IzomSoftware/GinWrapper/file"
-	"github.com/IzomSoftware/GinWrapper/logger"
-	"github.com/IzomSoftware/GinWrapper/random"
-	"github.com/IzomSoftware/GinWrapper/response"
-	"github.com/IzomSoftware/GinWrapper/storage"
-	"github.com/IzomSoftware/GinWrapper/storage/redis"
+	"github.com/IzomSoftware/Kopler/authentication"
+	"github.com/IzomSoftware/Kopler/configuration"
+	"github.com/IzomSoftware/Kopler/constants"
+	"github.com/IzomSoftware/Kopler/file"
+	"github.com/IzomSoftware/Kopler/logger"
+	"github.com/IzomSoftware/Kopler/random"
+	"github.com/IzomSoftware/Kopler/response"
+	"github.com/IzomSoftware/Kopler/storage"
+	"github.com/IzomSoftware/Kopler/storage/redis"
 	"github.com/gin-gonic/gin"
 )
 
 var loginDummyHash = func() string {
 	hashManager := authentication.NewHashManager(0)
-	hash, _ := hashManager.GenerateHash("ginwrapper-login-dummy")
+	hash, _ := hashManager.GenerateHash("Kopler-login-dummy")
 	return hash
 }()
 

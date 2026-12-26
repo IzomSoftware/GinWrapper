@@ -1,4 +1,4 @@
-module github.com/IzomSoftware/GinWrapper
+module github.com/IzomSoftware/Kopler
 
 go 1.26.10
 

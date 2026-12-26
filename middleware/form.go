@@ -4,8 +4,8 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/IzomSoftware/GinWrapper/configuration"
-	"github.com/IzomSoftware/GinWrapper/response"
+	"github.com/IzomSoftware/Kopler/configuration"
+	"github.com/IzomSoftware/Kopler/response"
 	"github.com/gin-gonic/gin"
 )
 

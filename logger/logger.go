@@ -3,8 +3,8 @@ package logger
 import (
 	"log/slog"
 
-	"github.com/IzomSoftware/GinWrapper/cidr"
-	"github.com/IzomSoftware/GinWrapper/configuration"
+	"github.com/IzomSoftware/Kopler/cidr"
+	"github.com/IzomSoftware/Kopler/configuration"
 	"github.com/gin-gonic/gin"
 )
 

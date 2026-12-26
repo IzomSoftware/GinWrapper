@@ -6,10 +6,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/IzomSoftware/GinWrapper/cidr"
-	"github.com/IzomSoftware/GinWrapper/configuration"
-	"github.com/IzomSoftware/GinWrapper/logger"
-	"github.com/IzomSoftware/GinWrapper/storage/redis"
+	"github.com/IzomSoftware/Kopler/cidr"
+	"github.com/IzomSoftware/Kopler/configuration"
+	"github.com/IzomSoftware/Kopler/logger"
+	"github.com/IzomSoftware/Kopler/storage/redis"
 	"github.com/gin-gonic/gin"
 )
 

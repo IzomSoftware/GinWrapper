@@ -12,7 +12,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/IzomSoftware/GinWrapper/logger"
+	"github.com/IzomSoftware/Kopler/logger"
 	"github.com/gabriel-vasile/mimetype"
 )
 

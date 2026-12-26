@@ -1,18 +1,18 @@
 # The project is currently under heavy maintenance. a stable release would be published soon.
-# GinWrapper
+# Kopler
 
 # Usage
-To use GinWrapper you need to have GOLang installed on your system. You can download and install GOLang from the official website: [https://go.dev/](https://go.dev/).
+To use Kopler you need to have GOLang installed on your system. You can download and install GOLang from the official website: [https://go.dev/](https://go.dev/).
 
-Once you have GOLang installed, you can now use GinWrapper in your project:
+Once you have GOLang installed, you can now use Kopler in your project:
 
 ```go
 import (
 	"net/http"
 
-	httpscore "github.com/IzomSoftware/GinWrapper/https/core" 
-	logger "github.com/IzomSoftware/GinWrapper/logger"
-	configuration "github.com/IzomSoftware/GinWrapper/configuration"
+	httpscore "github.com/IzomSoftware/Kopler/https/core" 
+	logger "github.com/IzomSoftware/Kopler/logger"
+	configuration "github.com/IzomSoftware/Kopler/configuration"
 
 	"github.com/gin-gonic/gin"
 )
